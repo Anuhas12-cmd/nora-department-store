@@ -1,4 +1,4 @@
-import { paymentApi } from './payhere.mjs'
+import { paymentApi } from './server/payhere.mjs'
 import { defineConfig, loadEnv } from 'vite'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'

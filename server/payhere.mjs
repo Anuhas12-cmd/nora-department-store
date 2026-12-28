@@ -2,9 +2,9 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { check, InputError, priceBag } from './src/pricing.mjs'
+import { check, InputError, priceBag } from '../src/pricing.mjs'
 export { priceBag }
-import { fetchProducts } from './src/catalog.ts'
+import { fetchProducts } from '../src/catalog.ts'
 
 const md5 = (value) => createHash('md5').update(value).digest('hex').toUpperCase()
 const statusCodes = { 2: 'paid', 0: 'pending', '-1': 'cancelled', '-2': 'failed', '-3': 'reversed' }

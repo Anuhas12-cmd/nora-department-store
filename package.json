@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "start": "node start.mjs",
+    "start": "node server/start.mjs",
     "build:cdn": "tsc --noEmit -p tsconfig.cdn.json && vite build --mode cdn --configLoader runner",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -6,5 +6,5 @@ dist/
 node_modules/
 tests/
 scripts/
-payhere.env.example
+server/payhere.env.example
 *.md
