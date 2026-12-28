@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { fetchProducts, type Product } from './catalog'
+import { fetchPage, fetchProducts, type Product } from './catalog'
 
 export function useSearchParams(department?: string) {
   const [search, setSearch] = useState(location.search)
@@ -40,34 +40,40 @@ export function useSearchParams(department?: string) {
   return { params, updateListing }
 }
 
-export function useCatalogue(needsCatalogue: boolean) {
-  const [remote, setRemote] = useState<Product[]>([])
+export function useCatalogue(key: string | null) {
+  const [data, setData] = useState<{ key: string; items: Product[]; total: number }>()
   const [state, setStatus] = useState('loading'),
     [attempt, retry] = useState(0)
 
   useEffect(() => {
-    if (!needsCatalogue) return
+    if (!key) return
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 8500)
     let current = true
     setStatus('loading')
-    try {
-      const data = JSON.parse(sessionStorage.getItem('nora.live') || 'null')
-      if (data?.items && Date.now() - data.at < 300000) {
-        setRemote(data.items)
-        setStatus('live')
-        clearTimeout(timeout)
-        return
-      }
-    } catch {}
-    fetchProducts(controller.signal)
-      .then((items) => {
-        if (current) {
-          setRemote(items)
+    if (key === 'all')
+      try {
+        const data = JSON.parse(sessionStorage.getItem('nora.live') || 'null')
+        if (data?.items && Date.now() - data.at < 300000) {
+          setData({ key, items: data.items, total: data.items.length })
           setStatus('live')
-          try {
-            sessionStorage.setItem('nora.live', JSON.stringify({ items, at: Date.now() }))
-          } catch {}
+          clearTimeout(timeout)
+          return
+        }
+      } catch {}
+    const request =
+      key === 'all'
+        ? fetchProducts(controller.signal).then((items) => ({ items, total: items.length }))
+        : fetchPage(key, controller.signal)
+    request
+      .then(({ items, total }) => {
+        if (current) {
+          setData({ key, items, total })
+          setStatus('live')
+          if (key === 'all')
+            try {
+              sessionStorage.setItem('nora.live', JSON.stringify({ items, at: Date.now() }))
+            } catch {}
         }
       })
       .catch(() => {
@@ -79,7 +85,12 @@ export function useCatalogue(needsCatalogue: boolean) {
       clearTimeout(timeout)
       controller.abort()
     }
-  }, [attempt, needsCatalogue])
+  }, [attempt, key])
 
-  return { remote, state, retry: () => retry((i) => i + 1) }
+  return {
+    remote: data?.key === key ? data.items : [],
+    total: data?.key === key ? data.total : 0,
+    state: state === 'live' && data?.key !== key ? 'loading' : state,
+    retry: () => retry((i) => i + 1),
+  }
 }

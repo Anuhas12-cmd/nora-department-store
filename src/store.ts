@@ -7,7 +7,15 @@ import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { href } from './routes.ts'
 import { createPortal } from 'react-dom'
-import { edits, selectProducts, pretty, currency, browse, type Product } from './catalog.ts'
+import {
+  pageUrl,
+  edits,
+  selectProducts,
+  pretty,
+  currency,
+  browse,
+  type Product,
+} from './catalog.ts'
 
 const h = React.createElement
 export const money = (n: number) => currency.format(n)
@@ -267,8 +275,13 @@ function useStore(department?: string) {
   const needsCatalogue =
     panel === 'search' || !!document.querySelector('#product-list,#product-details,#campaigns')
   const home = document.body.classList.contains('home')
-  const { remote, state, retry } = useCatalogue(needsCatalogue)
-  const all = remote
+  const url = document.querySelector('#product-list') ? pageUrl(params) : null
+  const page = useCatalogue(url)
+  const full = useCatalogue(
+    (needsCatalogue && !url) || panel === 'filter' || panel === 'search' ? 'all' : null,
+  )
+  const listing = url ? page : full
+  const { remote: all, state } = listing
   const close = () => open('')
 
   useLayoutEffect(() => {
@@ -415,17 +428,18 @@ function useStore(department?: string) {
       ),
     ),
   )
-  const message =
+  const statusMessage = ({ state, retry }: typeof listing) =>
     state === 'live'
       ? null
       : h(
           'div',
           { className: 'status', role: 'status' },
           state === 'loading'
-            ? 'Loading the full catalogue…'
+            ? 'Loading products…'
             : 'Could not load the catalogue. Check your connection and try again.',
           state === 'offline' && button('Retry', retry, 'line'),
         )
+  const message = statusMessage(listing)
   function field(p: URLSearchParams, k: string, v: string) {
     const next = new URLSearchParams(p)
     if (v) next.set(k, v)
@@ -450,24 +464,27 @@ function useStore(department?: string) {
       )
     }
   }
-  function results(q: URLSearchParams) {
+  function results(q: URLSearchParams, preview = false) {
+    if (url && !preview) return all
     const key = q.get('edit') || ''
     const ids = Object.hasOwn(edits, key) ? edits[key] : null
-    return browse(ids ? selectProducts(all, ids) : all, q)
+    return browse(ids ? selectProducts(full.remote, ids) : full.remote, q)
   }
   function overlay() {
     if (panel === 'quick' && quick) return info(quick)
     if (panel === 'bag') return h(BagMenu, { bag, count, change })
     if (panel === 'menu') return h(DepartmentMenu, { department })
-    if (panel === 'search') return h(SearchMenu, { products: all, message })
+    if (panel === 'search')
+      return h(SearchMenu, { products: full.remote, message: statusMessage(full) })
     if (panel === 'wishlist') return h(WishlistMenu, { wish, remove: save, add, bag })
+    if (full.state !== 'live') return statusMessage(full)
     return h(FilterMenu, {
       draft,
       edit,
       department,
-      products: all,
+      products: full.remote,
       apply,
-      count: results(draft).length,
+      count: results(draft, true).length,
       field,
     })
   }
@@ -508,6 +525,7 @@ function useStore(department?: string) {
     dialogs,
     params,
     grid,
+    pageTotal: url ? page.total : undefined,
     all,
     info,
     view,

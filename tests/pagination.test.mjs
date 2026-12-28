@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { pageUrl, fetchPage, fetchProducts } from '../src/catalog.ts'
+test('category sorting and page offsets are sent to DummyJSON', () => {
+  const url = new URL(pageUrl(new URLSearchParams('cat=laptops&page=3&sort=price-desc')))
+  assert.equal(url.pathname, '/products/category/laptops')
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    limit: '12',
+    skip: '24',
+    sortBy: 'price',
+    order: 'desc',
+  })
+  assert.equal(pageUrl(new URLSearchParams('cat=laptops&rating=4')), null)
+})
+test('stale page links recover the final partial page', async (t) => {
+  const skips = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const skip = Number(new URL(url).searchParams.get('skip'))
+    skips.push(skip)
+    return Response.json({ total: 13, products: skip === 12 ? [{ id: 13, thumbnail: 'a' }] : [] })
+  })
+  const page = await fetchPage(pageUrl(new URLSearchParams('page=4')), new AbortController().signal)
+  assert.deepEqual(skips, [36, 12])
+  assert.equal(page.items[0].id, 13)
+})
+test('cross-page filters use all bounded batches in order', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const params = new URL(url).searchParams
+    const skip = Number(params.get('skip'))
+    assert.equal(params.get('limit'), '100')
+    return Response.json({
+      total: 203,
+      products: Array.from({ length: Math.min(100, 203 - skip) }, (_, i) => ({ id: skip + i + 1 })),
+    })
+  })
+  const products = await fetchProducts(new AbortController().signal)
+  assert.equal(products.length, 203)
+  assert.equal(products[202].id, 203)
+})
