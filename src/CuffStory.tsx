@@ -14,10 +14,16 @@ export function CuffStory() {
       cleanup = undefined
       host.classList.toggle('fallback', motion.matches)
       if (motion.matches) return
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
+      if (!context) {
+        host.classList.add('fallback')
+        return
+      }
       import('./cuff')
         .then(({ mountCuff }) => {
           if (id !== version) return
-          cleanup = mountCuff(host)
+          cleanup = mountCuff(host, canvas, context)
           if (!cleanup) host.classList.add('fallback')
         })
         .catch(() => {

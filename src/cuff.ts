@@ -3,8 +3,10 @@ import { createStudio } from './studio'
 
 // Sweep a rounded rectangular cross-section around an open arc. The changing
 // radius and rim height give the polished face its two asymmetric folds.
-function bracelet() {
-  const geometry = new BoxGeometry(2, 2, 2, 220, 48, 12)
+function bracelet(compact: boolean) {
+  const geometry = new BoxGeometry(2, 2, 2, compact ? 144 : 192, compact ? 36 : 48, 10)
+  // Reflections use vertex normals and the studio environment only.
+  geometry.deleteAttribute('uv')
   const v = geometry.attributes.position
   for (let i = 0; i < v.count; i++) {
     const u = v.getX(i),
@@ -36,14 +38,17 @@ function bracelet() {
   return geometry
 }
 
-export function mountCuff(host: HTMLElement) {
-  const canvas = document.createElement('canvas')
-  const studio = createStudio(canvas, Math.min(devicePixelRatio, innerWidth <= 760 ? 1.25 : 1.5))
-  if (!studio) return
+export function mountCuff(
+  host: HTMLElement,
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+) {
+  const compact = innerWidth <= 760
+  const studio = createStudio(canvas, context, Math.min(devicePixelRatio, compact ? 1.25 : 1.5))
   const { renderer, scene, disposeStudio } = studio
 
   const cuff = new Mesh(
-    bracelet(),
+    bracelet(compact),
     new MeshStandardMaterial({
       color: 0xffc777,
       metalness: 1,
