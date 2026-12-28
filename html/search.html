@@ -3,29 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tech | NŌRA &amp; CO.</title>
-    <meta name="description" content="Headphones, phones, tablets and laptops." />
+    <title>Search | NŌRA &amp; CO.</title>
+    <meta name="description" content="Search for products by name, brand or category." />
     <meta name="theme-color" content="#051f19" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./touch.png" />
-    <link rel="stylesheet" href="./src/style.css" />
-    <link rel="stylesheet" href="./src/edition.css" />
-    <link rel="stylesheet" href="./src/phone.css" />
-    <link rel="preload" as="image" href="./tech.webp" />
+    <link rel="stylesheet" href="/src/styles/style.css" />
+    <link rel="stylesheet" href="/src/styles/edition.css" />
+    <link rel="stylesheet" href="/src/styles/phone.css" />
   </head>
   <body>
     <!-- store-opening -->
-    <main class="inner department">
-      <div id="department-hero" data-section="tech"></div>
-      <div id="catalogue">
-        <nav class="category-links" aria-label="Tech categories">
-          <a href="./tech.html">All Tech</a>
-          <a href="./tech.html?cat=smartphones">Smartphones</a>
-          <a href="./tech.html?cat=laptops">Laptops</a>
-          <a href="./tech.html?cat=tablets">Tablets</a>
-          <a href="./tech.html?cat=mobile-accessories">Accessories</a>
+    <main class="inner discovery">
+      <div class="search-mast">
+        <img src="./still.webp" alt="" />
+        <h1>Search<span id="search-heading"></span></h1>
+        <form action="./search.html" method="get" class="page-search">
+          <input
+            type="search"
+            name="q"
+            id="query"
+            aria-label="Search all departments"
+            placeholder="Search all departments"
+          />
+          <button type="submit" aria-label="Search catalogue">→</button>
+        </form>
+        <nav aria-label="Suggested searches">
+          <a href="./search.html?q=bag">Bags</a>
+          <a href="./search.html?q=watch">Watches</a>
+          <a href="./search.html?q=fragrance">Fragrance</a>
+          <a href="./search.html?q=airpods">AirPods</a>
         </nav>
       </div>
+
       <!-- Controls and results for this collection -->
       <div id="catalogue-status" aria-live="polite"></div>
       <div class="bar">
@@ -50,6 +60,6 @@
     </main>
 
     <div id="site-footer"></div>
-    <script type="module" src="./src/pages/tech.tsx"></script>
+    <script type="module" src="/src/pages/search.tsx"></script>
   </body>
 </html>

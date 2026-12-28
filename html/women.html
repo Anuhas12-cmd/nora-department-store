@@ -3,39 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Search | NŌRA &amp; CO.</title>
-    <meta name="description" content="Search for products by name, brand or category." />
+    <title>Women | NŌRA &amp; CO.</title>
+    <meta name="description" content="Dresses, tailoring, bags and shoes." />
     <meta name="theme-color" content="#051f19" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./touch.png" />
-    <link rel="stylesheet" href="./src/style.css" />
-    <link rel="stylesheet" href="./src/edition.css" />
-    <link rel="stylesheet" href="./src/phone.css" />
+    <link rel="stylesheet" href="/src/styles/style.css" />
+    <link rel="stylesheet" href="/src/styles/edition.css" />
+    <link rel="stylesheet" href="/src/styles/phone.css" />
+    <link rel="preload" as="image" href="./woman.webp" />
   </head>
   <body>
     <!-- store-opening -->
-    <main class="inner discovery">
-      <div class="search-mast">
-        <img src="./still.webp" alt="" />
-        <h1>Search<span id="search-heading"></span></h1>
-        <form action="./search.html" method="get" class="page-search">
-          <input
-            type="search"
-            name="q"
-            id="query"
-            aria-label="Search all departments"
-            placeholder="Search all departments"
-          />
-          <button type="submit" aria-label="Search catalogue">→</button>
-        </form>
-        <nav aria-label="Suggested searches">
-          <a href="./search.html?q=bag">Bags</a>
-          <a href="./search.html?q=watch">Watches</a>
-          <a href="./search.html?q=fragrance">Fragrance</a>
-          <a href="./search.html?q=airpods">AirPods</a>
+    <main class="inner department">
+      <div id="department-hero" data-section="women"></div>
+      <div id="catalogue">
+        <nav class="category-links" aria-label="Women categories">
+          <a href="./women.html">All Women</a>
+          <a href="./women.html?cat=womens-dresses">Dresses</a>
+          <a href="./women.html?cat=tops">Tops</a>
+          <a href="./women.html?cat=womens-bags">Handbags</a>
+          <a href="./women.html?cat=womens-shoes">Footwear</a>
+          <a href="./women.html?cat=womens-jewellery">Jewellery</a>
+          <a href="./women.html?cat=womens-watches">Watches</a>
         </nav>
       </div>
-
       <!-- Controls and results for this collection -->
       <div id="catalogue-status" aria-live="polite"></div>
       <div class="bar">
@@ -60,6 +52,6 @@
     </main>
 
     <div id="site-footer"></div>
-    <script type="module" src="./src/pages/search.tsx"></script>
+    <script type="module" src="/src/pages/women.tsx"></script>
   </body>
 </html>

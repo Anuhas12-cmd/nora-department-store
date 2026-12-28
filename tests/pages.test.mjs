@@ -14,7 +14,7 @@ test('Every page has a separate HTML document and TypeScript entry', () => {
     'checkout',
     ...Object.keys(departments).map((d) => d.toLowerCase()),
   ]) {
-    for (const url of ['../' + name + '.html', '../src/pages/' + name + '.tsx'])
+    for (const url of ['../html/' + name + '.html', '../src/pages/' + name + '.tsx'])
       assert.ok(existsSync(new URL(url, import.meta.url)), url)
   }
 })

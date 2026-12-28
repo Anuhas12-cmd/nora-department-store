@@ -22,12 +22,12 @@ test('Pages own their main markup and import their own React modules', () => {
     'tech',
     'accessories',
   ]) {
-    const html = read(name + '.html')
+    const html = read('html/' + name + '.html')
     const body = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1]
     assert.ok(body && body.includes('<section'), name)
     assert.ok(!seen.has(body), name)
     seen.add(body)
-    assert.ok(html.includes('./src/pages/' + name + '.tsx'))
+    assert.ok(html.includes('/src/pages/' + name + '.tsx'))
     assert.ok(!html.includes('id="root"'))
     assert.ok(!html.includes('http-equiv="refresh"'))
   }
@@ -36,7 +36,7 @@ test('Pages own their main markup and import their own React modules', () => {
 test('Department links and categories match the catalogue', () => {
   for (const [name, categories] of Object.entries(departments)) {
     const page = name.toLowerCase() + '.html'
-    const html = read(page)
+    const html = read('html/' + page)
     for (const key of categories) assert.ok(html.includes(page + '?cat=' + key), key)
     for (const id of ['sort-products', 'product-list', 'open-filters', 'pagination']) {
       assert.ok(html.includes('id="' + id + '"'), page + ' ' + id)

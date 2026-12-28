@@ -26,7 +26,7 @@ try {
       if (await p.locator('#product-details').count()) await p.waitForSelector('.info h1')
       assert.equal(await p.locator('.card img:not([src^="https://cdn.dummyjson.com/"])').count(), 0)
     }
-    for (const file of readdirSync('.').filter((f) => f.endsWith('.html'))) {
+    for (const file of readdirSync('html').filter((f) => f.endsWith('.html'))) {
       await visit(file)
       assert(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

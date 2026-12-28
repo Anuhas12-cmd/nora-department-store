@@ -1,10 +1,16 @@
 import { paymentApi } from './payhere.mjs'
 import { defineConfig, loadEnv } from 'vite'
-import { readFileSync } from 'node:fs'
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+const project = fileURLToPath(new URL('.', import.meta.url))
+const pages = resolve(project, 'html')
+
 export default defineConfig(({ mode }) => ({
+  root: pages,
+  publicDir: resolve(project, 'public'),
+  envDir: project,
   base: './',
   appType: 'mpa',
   plugins: [
@@ -13,7 +19,7 @@ export default defineConfig(({ mode }) => ({
       transformIndexHtml: {
         order: 'pre',
         handler(html) {
-          const opening = readFileSync(new URL('./src/opening.html', import.meta.url), 'utf8')
+          const opening = readFileSync(resolve(pages, 'partials/opening.html'), 'utf8')
           return html.replace('<!-- store-opening -->', opening)
         },
       },
@@ -29,14 +35,18 @@ export default defineConfig(({ mode }) => ({
     },
   ],
   resolve: {
-    alias:
-      mode === 'cdn'
-        ? { lenis: fileURLToPath(new URL('./src/lenis-cdn.ts', import.meta.url)) }
-        : {},
+    alias: {
+      '/src': resolve(project, 'src'),
+      ...(mode === 'cdn' ? { lenis: resolve(project, 'src/lenis-cdn.ts') } : {}),
+    },
   },
   build: {
+    outDir: resolve(project, 'dist'),
+    emptyOutDir: true,
     rollupOptions: {
-      input: readdirSync('.').filter((name) => name.endsWith('.html')),
+      input: readdirSync(pages)
+        .filter((name) => name.endsWith('.html'))
+        .map((name) => resolve(pages, name)),
       output: {
         manualChunks(id) {
           if (id.endsWith('/three/build/three.core.js')) return 'three-core'
