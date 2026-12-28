@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { departmentPhotos as photos, departments, localImage, pretty } from './catalog'
 import { href } from './routes'
-import './department-menu.css'
+import './styles/department-menu.css'
 
 function categoryLabel(name: string, category: string) {
   if (name === 'Accessories' && category.endsWith('-watches'))

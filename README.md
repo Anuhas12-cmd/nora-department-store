@@ -19,6 +19,22 @@ NŌRA & CO. is a responsive storefront built with React, TypeScript and Vite. It
 - Save items, manage bag quantities and preview checkout.
 - See loading feedback, retry failed requests and recover from empty search results.
 
+## Project layout
+
+| Folder                  | Contents                                                          |
+| ----------------------- | ----------------------------------------------------------------- |
+| `html/`                 | The 13 storefront documents and the shared opening in `partials/` |
+| `src/pages/`            | React entry points matching the HTML filenames                    |
+| `src/styles/`           | Shared styles and page styles                                     |
+| `src/`                  | Storefront components, catalogue logic, hooks and animation code  |
+| `public/`               | Images, icons and wordmarks                                       |
+| `server/`               | Local production server and PayHere Sandbox integration           |
+| `api/`                  | Vercel checkout preview functions                                 |
+| `tests/` and `scripts/` | Automated tests, browser checks and performance measurements      |
+| `docs/`                 | [Page editing guide](docs/PAGE-GUIDE.md)                          |
+
+Vite serves `html/` as the site root. For example, edit `html/shop.html` and visit `/shop.html`. The build generates `dist/` and replaces it on the next build.
+
 ## Run locally
 
 With Node.js 22.18+ installed, open the repository root and run the following commands.
@@ -35,7 +51,7 @@ The monogram appears on page loads. Catalogue filters, sorting, pagination and d
 
 ## Develop and bundle Lenis
 
-Run `npm ci` and `npm run dev` to work on the separate source pages. Run `npm run build` to bundle React and Lenis from the installed packages. Run `node start.mjs` to serve the rebuilt dist folder.
+Run `npm ci` and `npm run dev` to work on the separate source pages. Run `npm run build` to bundle React and Lenis from the installed packages. Run `npm start` to serve the rebuilt dist folder.
 
 The production build bundles Lenis locally. Review the active engine in DevTools with `document.documentElement.dataset.scrollEngine`. It shows `lenis` when the engine starts and `native` when it is inactive.
 
@@ -47,9 +63,9 @@ Product pages request `/products/{id}` directly. Recommendations load separately
 
 ## Adjust the motion
 
-- Vite injects src/opening.html into each page at the store-opening marker. The individual layouts remain editable.
+- Vite injects html/partials/opening.html into each page at the store-opening marker. The individual layouts remain editable.
 - src/motion.ts controls the loading deadline, scroll smoothing, anchor links, dialog locking and viewport reveals. Touch scrolling stays native.
-- src/motion.css contains the monogram animation, curtain, product stagger and photo movement. Scroll-linked photo motion requires CSS view timeline support.
+- src/styles/motion.css contains the monogram animation, curtain, product stagger and photo movement. Scroll-linked photo motion requires CSS view timeline support.
 - src/lenis-cdn.ts is the loader for the CDN build only.
 - src/Hero.tsx and src/StoreFooter.tsx retain the campaign carousel and responsive footer.
 
@@ -57,7 +73,7 @@ Run npm test for unit tests and npm run format:check for formatting. With the pr
 
 ## Cinematic edition
 
-The separate pages share `src/edition.css` and `src/motion.ts`. The homepage loads the Three.js study in `src/cuff.ts` as the visitor approaches it. The decorative gold cuff links to the jewellery collection. The image and link also serve as the fallback for reduced motion and unavailable WebGL. No film or video service is required.
+The separate pages share `src/styles/edition.css` and `src/motion.ts`. The homepage loads the Three.js study in `src/cuff.ts` as the visitor approaches it. The decorative gold cuff links to the jewellery collection. The image and link also serve as the fallback for reduced motion and unavailable WebGL. No film or video service is required.
 
 The campaign carousel advances every 3.5 seconds. Department layouts and featured items are in `src/DepartmentHero.tsx`. The Most wanted carousel advances one position every 2.5 seconds while visible. It supports swipes, keyboard navigation with the arrows, and reduced motion. See src/FeaturedProducts.tsx.
 
@@ -66,7 +82,7 @@ The campaign carousel advances every 3.5 seconds. Department layouts and feature
 Use Node 22.18+ with npm run build and npm start. Open http://127.0.0.1:4173/ and add a product to the bag. Preview order verifies prices and stock against DummyJSON on the server when PayHere is unconfigured. It does not send customer data to PayHere or mark the bag as paid. Use sample data throughout testing.
 
 1. Register a sandbox merchant at https://sandbox.payhere.lk/ and obtain a sandbox Merchant ID and Merchant Secret for your test domain.
-2. Copy payhere.env.example to .env.local beside package.json. Enter the ID, secret and public HTTPS origin for the Node server. Use the origin alone, without any path. Keep the secret out of VITE_ variables, client code and Git.
+2. Copy server/payhere.env.example to .env.local beside package.json. Enter the ID, secret and public HTTPS origin for the Node server. Use the origin alone, without any path. Keep the secret out of VITE_ variables, client code and Git.
 3. Serve the built site and /api/payhere/* on that origin using an HTTPS reverse proxy to the Node server. Use a writable, persistent home directory. Do not expose the Vite development server. Restart npm start after changing configuration.
 4. The callback is /api/payhere/notify. PayHere must be able to reach this route. The gateway form is submitted only to https://sandbox.payhere.lk/pay/checkout. Check the payment in the sandbox dashboard and wait for the verified status on checkout.html. Browser redirects do not confirm payments.
 5. Run npm test for local callback and order tests. Use PayHere sandbox test details for an end-to-end test.

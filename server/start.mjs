@@ -25,7 +25,7 @@ createServer((request, response) =>
       const match = /^(?:assets\/)?[a-zA-Z0-9_-]+\.(html|js|css|webp|svg|png|woff2)$/.exec(name)
       if (!match) throw Error()
       const ext = match[1]
-      const file = new URL('dist/' + name, import.meta.url)
+      const file = new URL('../dist/' + name, import.meta.url)
       const data = await readFile(file)
       const compress =
         data.length > 1024 &&

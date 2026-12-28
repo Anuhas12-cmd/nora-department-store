@@ -3,27 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Shop All | NŌRA &amp; CO.</title>
-    <meta name="description" content="Browse every department and collection." />
+    <title>Beauty | NŌRA &amp; CO.</title>
+    <meta name="description" content="Fragrance, skincare and colour." />
     <meta name="theme-color" content="#051f19" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./touch.png" />
-    <link rel="stylesheet" href="./src/style.css" />
-    <link rel="stylesheet" href="./src/edition.css" />
-    <link rel="stylesheet" href="./src/phone.css" />
+    <link rel="stylesheet" href="/src/styles/style.css" />
+    <link rel="stylesheet" href="/src/styles/edition.css" />
+    <link rel="stylesheet" href="/src/styles/phone.css" />
+    <link rel="preload" as="image" href="./beauty.webp" />
   </head>
   <body>
     <!-- store-opening -->
     <main class="inner department">
-      <div id="department-hero" data-section="shop"></div>
+      <div id="department-hero" data-section="beauty"></div>
       <div id="catalogue">
-        <div id="collection-switcher"></div>
-        <nav class="category-links" aria-label="More categories">
-          <a href="./shop.html">All products</a>
-          <a href="./shop.html?cat=groceries">Groceries</a>
-          <a href="./shop.html?cat=sports-accessories">Sport</a>
-          <a href="./shop.html?cat=vehicle">Cars</a>
-          <a href="./shop.html?cat=motorcycle">Motorcycles</a>
+        <nav class="category-links" aria-label="Beauty categories">
+          <a href="./beauty.html">All Beauty</a>
+          <a href="./beauty.html?cat=fragrances">Fragrances</a>
+          <a href="./beauty.html?cat=beauty">Cosmetics</a>
+          <a href="./beauty.html?cat=skin-care">Skincare</a>
         </nav>
       </div>
       <!-- Controls and results for this collection -->
@@ -50,6 +49,6 @@
     </main>
 
     <div id="site-footer"></div>
-    <script type="module" src="./src/pages/shop.tsx"></script>
+    <script type="module" src="/src/pages/beauty.tsx"></script>
   </body>
 </html>

@@ -12,7 +12,7 @@ import {
 } from './catalog'
 import { href } from './routes'
 import { useCatalogue } from './useCatalogue'
-import './shopping-menus.css'
+import './styles/shopping-menus.css'
 
 function MenuLayout({
   photo,

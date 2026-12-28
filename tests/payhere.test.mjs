@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
-import { priceBag, paymentApi } from '../payhere.mjs'
+import { priceBag, paymentApi } from '../server/payhere.mjs'
 
 test('Reprice catalogue lines and reject duplicate, excess and invalid quantities', async () => {
   const load = async () => [

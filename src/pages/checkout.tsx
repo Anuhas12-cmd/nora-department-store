@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { mount, slot, money, type Store } from '../store'
-import './checkout.css'
+import '../styles/checkout.css'
 
 const api = './api/payhere/'
 const order = new URLSearchParams(location.search).get('order')
