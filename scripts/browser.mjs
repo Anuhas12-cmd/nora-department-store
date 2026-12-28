@@ -51,6 +51,7 @@ try {
     await query.fill('zzzzmissing')
     await p.getByText('No matches. Try another keyword.').waitFor()
     await query.fill('')
+    await p.locator('dialog .suggest').nth(12).waitFor({ state: 'attached' })
     assert((await p.locator('dialog .suggest').count()) > 12)
     await p.keyboard.press('Escape')
     await p.locator('.navbag').click()

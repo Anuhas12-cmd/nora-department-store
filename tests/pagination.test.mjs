@@ -1,6 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { pageUrl, fetchPage, fetchProducts } from '../src/catalog.ts'
+test('search sends encoded keywords, sort and offset to the search endpoint', () => {
+  const url = new URL(
+    pageUrl(new URLSearchParams({ q: '  A&B + watch ', page: '2', sort: 'title-asc' })),
+  )
+  assert.equal(url.pathname, '/products/search')
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    q: 'A&B + watch',
+    limit: '12',
+    skip: '12',
+    sortBy: 'title',
+    order: 'asc',
+  })
+  assert.equal(new URL(pageUrl(new URLSearchParams({ q: ' ' }))).pathname, '/products')
+})
+test('combined filters allow empty API searches without treating them as failures', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    assert.equal(new URL(url).pathname, '/products/search')
+    assert.equal(new URL(url).searchParams.get('q'), 'no matches')
+    return Response.json({ total: 0, products: [] })
+  })
+  assert.deepEqual(await fetchProducts(new AbortController().signal, 'no matches'), [])
+})
 test('category sorting and page offsets are sent to DummyJSON', () => {
   const url = new URL(pageUrl(new URLSearchParams('cat=laptops&page=3&sort=price-desc')))
   assert.equal(url.pathname, '/products/category/laptops')

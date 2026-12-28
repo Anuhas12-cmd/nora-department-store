@@ -40,7 +40,7 @@ export function useSearchParams(department?: string) {
   return { params, updateListing }
 }
 
-export function useCatalogue(key: string | null) {
+export function useCatalogue(key: string | null, delay = 0) {
   const [data, setData] = useState<{ key: string; items: Product[]; total: number }>()
   const [state, setStatus] = useState('loading'),
     [attempt, retry] = useState(0)
@@ -61,31 +61,38 @@ export function useCatalogue(key: string | null) {
           return
         }
       } catch {}
-    const request =
-      key === 'all'
-        ? fetchProducts(controller.signal).then((items) => ({ items, total: items.length }))
-        : fetchPage(key, controller.signal)
-    request
-      .then(({ items, total }) => {
-        if (current) {
-          setData({ key, items, total })
-          setStatus('live')
-          if (key === 'all')
-            try {
-              sessionStorage.setItem('nora.live', JSON.stringify({ items, at: Date.now() }))
-            } catch {}
-        }
-      })
-      .catch(() => {
-        if (current) setStatus('offline')
-      })
-      .finally(() => clearTimeout(timeout))
+    const load = () => {
+      const request =
+        key === 'all' || key.startsWith('matches:')
+          ? fetchProducts(
+              controller.signal,
+              key === 'all' ? '' : key.slice('matches:'.length),
+            ).then((items) => ({ items, total: items.length }))
+          : fetchPage(key, controller.signal)
+      request
+        .then(({ items, total }) => {
+          if (current) {
+            setData({ key, items, total })
+            setStatus('live')
+            if (key === 'all')
+              try {
+                sessionStorage.setItem('nora.live', JSON.stringify({ items, at: Date.now() }))
+              } catch {}
+          }
+        })
+        .catch(() => {
+          if (current) setStatus('offline')
+        })
+        .finally(() => clearTimeout(timeout))
+    }
+    const timer = setTimeout(load, delay)
     return () => {
       current = false
+      clearTimeout(timer)
       clearTimeout(timeout)
       controller.abort()
     }
-  }, [attempt, key])
+  }, [attempt, key, delay])
 
   return {
     remote: data?.key === key ? data.items : [],

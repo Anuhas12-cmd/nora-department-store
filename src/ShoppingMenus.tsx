@@ -3,7 +3,7 @@ import {
   arrivals,
   departments,
   departmentPhotos,
-  browse,
+  pageUrl,
   currency,
   localImage,
   pretty,
@@ -11,6 +11,7 @@ import {
   type Product,
 } from './catalog'
 import { href } from './routes'
+import { useCatalogue } from './useCatalogue'
 import './shopping-menus.css'
 
 function MenuLayout({
@@ -43,12 +44,21 @@ function MenuLayout({
   )
 }
 
-export function SearchMenu({ products, message }: { products: Product[]; message: ReactNode }) {
+export function SearchMenu({
+  statusMessage,
+}: {
+  statusMessage: (data: ReturnType<typeof useCatalogue>) => ReactNode
+}) {
   const [term, setTerm] = useState('')
   const [edited, setEdited] = useState(false)
   const query = term.trim()
-  const matches = query ? browse(products, new URLSearchParams({ q: query })) : products
-  const list = query ? matches.slice(0, 6) : edited ? products : selectProducts(products, arrivals)
+  const data = useCatalogue(
+    query ? pageUrl(new URLSearchParams({ q: query }), 6) : 'all',
+    query ? 220 : 0,
+  )
+  const products = data.remote
+  const message = statusMessage(data)
+  const list = query || edited ? products : selectProducts(products, arrivals)
   const destination = href(query ? '/shop?q=' + encodeURIComponent(query) : '/shop')
   return (
     <MenuLayout photo="still">
@@ -79,7 +89,7 @@ export function SearchMenu({ products, message }: { products: Product[]; message
           <>
             <p className="shopping-label" role="status">
               {query
-                ? matches.length + (matches.length === 1 ? ' match' : ' matches')
+                ? data.total + (data.total === 1 ? ' match' : ' matches')
                 : edited
                   ? 'All products (' + products.length + ')'
                   : 'New arrivals'}
