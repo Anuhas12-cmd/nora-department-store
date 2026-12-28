@@ -51,7 +51,7 @@ Shop All and standalone category listings request 12 products at a time from Dum
 - src/lenis-cdn.ts is the loader for the CDN build only.
 - src/Hero.tsx and src/StoreFooter.tsx retain the campaign carousel and responsive footer.
 
-Run npm test for unit tests and npm run format:check for formatting. With the production server running and Chrome installed, run npm run test:browser for viewport and interaction checks, or npm run audit:performance for timing samples. Set AUDIT_URL to override the default server origin, including the trailing slash.
+Run npm test for unit tests and npm run format:check for formatting. With the production server running and Chrome installed, run npm run test:browser for viewport and interaction checks, npm run test:cuff for desktop and mobile scrolling and fallback checks, or npm run audit:performance for timing samples. Set AUDIT_URL to override the default server origin, including the trailing slash.
 
 ## Cinematic edition
 
