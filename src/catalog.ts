@@ -106,6 +106,21 @@ function normalize(p: Product) {
     images: p.images?.length ? p.images : [p.thumbnail],
   }
 }
+export async function fetchProduct(id: string, signal: AbortSignal): Promise<Product | null> {
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) return null
+  const response = await fetch(endpoint + '/' + id, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw Error('Product unavailable')
+  const product = await response.json()
+  if (
+    product?.id !== Number(id) ||
+    typeof product.title !== 'string' ||
+    typeof product.price !== 'number' ||
+    typeof product.category !== 'string'
+  )
+    throw Error('Invalid product')
+  return normalize(product)
+}
 export async function fetchPage(
   url: string,
   signal: AbortSignal,

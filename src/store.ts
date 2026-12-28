@@ -272,10 +272,13 @@ function useStore(department?: string) {
   const [bag, setBag] = persistent<{ item: Product; qty: number }[]>('nora.bag', [])
   const [draft, edit] = useState(new URLSearchParams())
   const [notice, tell] = useState('')
-  const needsCatalogue = !!document.querySelector('#product-list,#product-details,#campaigns')
+  const needsCatalogue = !!document.querySelector('#product-list,#campaigns')
   const home = document.body.classList.contains('home')
   const url = document.querySelector('#product-list') ? pageUrl(params) : null
-  const page = useCatalogue(url)
+  const productKey = document.querySelector('#product-details')
+    ? 'product:' + (params.get('id') ?? '174')
+    : null
+  const page = useCatalogue(productKey ?? url)
   const term = document.querySelector('#product-list') ? params.get('q')?.trim() : ''
   const needsMatches = term && (!url || panel === 'filter')
   const full = useCatalogue(
@@ -285,7 +288,7 @@ function useStore(department?: string) {
         ? 'all'
         : null,
   )
-  const listing = url ? page : full
+  const listing = productKey || url ? page : full
   const { remote: all, state } = listing
   const close = () => open('')
 
