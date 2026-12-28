@@ -1,13 +1,14 @@
 import { DepartmentHero, CollectionLinks } from './DepartmentHero'
 import { useLayoutEffect } from 'react'
 import { mount, slot, type Store } from './store'
-import { pretty, type Product } from './catalog'
+import { pageNumber, pageSize, pretty, type Product } from './catalog'
 
 export function Listing({ store, rows }: { store: Store; rows: Product[] }) {
   const { params, field, apply, showFilters } = store
   const section = document.getElementById('department-hero')?.dataset.section
-  const total = Math.ceil(rows.length / 12)
-  const page = Math.max(1, Math.min(total, parseInt(params.get('page') || '1', 10) || 1))
+  const count = store.pageTotal ?? rows.length
+  const total = Math.ceil(count / pageSize)
+  const page = Math.max(1, Math.min(total, pageNumber(params)))
   const tags = Array.from(params).filter(([key]) =>
     ['cat', 'stock', 'rating', 'max', 'q', 'edit'].includes(key),
   )
@@ -64,7 +65,7 @@ export function Listing({ store, rows }: { store: Store; rows: Product[] }) {
       {slot('catalogue-status', store.message)}
       {slot(
         'result-count',
-        store.state === 'live' && rows.length + (rows.length === 1 ? ' product' : ' products'),
+        store.state === 'live' && count + (count === 1 ? ' product' : ' products'),
       )}
       {slot(
         'active-filters',
@@ -86,7 +87,15 @@ export function Listing({ store, rows }: { store: Store; rows: Product[] }) {
           </div>
         ),
       )}
-      {slot('product-list', rows.length > 0 && store.grid(rows.slice((page - 1) * 12, page * 12)))}
+      {slot(
+        'product-list',
+        rows.length > 0 &&
+          store.grid(
+            store.pageTotal === undefined
+              ? rows.slice((page - 1) * pageSize, page * pageSize)
+              : rows,
+          ),
+      )}
       {slot(
         'pagination',
         total > 1 && (

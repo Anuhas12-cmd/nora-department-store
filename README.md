@@ -41,7 +41,7 @@ The production build bundles Lenis locally. Review the active engine in DevTools
 
 ## Catalogue
 
-All product records come from https://dummyjson.com/products?limit=0. The browser caches the response for five minutes per session. Curated sections reference API IDs only. Checkout fetches current prices and stock independently. Campaign photography and the cuff animation are decorative.
+Shop All and standalone category listings request 12 products at a time from DummyJSON using limit, skip, sortBy and order. Search, departments, curated edits and combined filters use batches of up to 100 products so matches span the catalogue. The browser caches this complete dataset for five minutes per session. Curated sections reference API IDs only. Checkout fetches current prices and stock independently. Campaign photography and the cuff animation are decorative.
 
 ## Adjust the motion
 

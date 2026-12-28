@@ -130,7 +130,14 @@ try {
       await p.locator('#query').fill('')
       await p.waitForSelector('#product-list .card')
       assert.equal(await p.locator('#product-list .card').count(), 12)
+      const nextPage = p.waitForResponse(
+        (response) => response.url().includes('/products?limit=12&skip=12') && response.ok(),
+      )
       await p.locator('#pagination button').last().click()
+      await nextPage
+      await p.waitForFunction(() =>
+        document.querySelector('#pagination').textContent.includes('2 /'),
+      )
       assert(p.url().includes('page=2'))
     }
     await visit('index.html')

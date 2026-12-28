@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { type Product, localImage, currency } from './catalog'
 import { href } from './routes'
 
@@ -86,7 +87,20 @@ export function DepartmentHero({
     section === 'shop' && (edit === 'signature' || edit === 'everyday' || edit === 'beauty')
   const key = isEdit ? edit : section
   const cover = covers[key as keyof typeof covers]
-  const item = products.find((p) => p.id === cover.product)
+  const [featured, setFeatured] = useState<Product>()
+  const id = section === 'shop' && !edit ? cover.product : null
+  useEffect(() => {
+    if (!id) return
+    const controller = new AbortController()
+    fetch('https://dummyjson.com/products/' + id, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : undefined))
+      .then(setFeatured)
+      .catch(() => {})
+    return () => controller.abort()
+  }, [id])
+  const item =
+    products.find((p) => p.id === cover.product) ??
+    (featured?.id === cover.product ? featured : undefined)
   return (
     <section className={'department-cover cover-' + key} aria-labelledby="department-title">
       <div className="cover-photo">
