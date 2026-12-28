@@ -1,0 +1,44 @@
+<script>
+  ;(() => {
+    if (location.hash === '#catalogue' || new URLSearchParams(location.search).get('intro') === '0')
+      return
+    const html = document.documentElement
+    html.dataset.intro = String(performance.now())
+    // Fail open even if the JavaScript bundle fails to arrive.
+    setTimeout(() => {
+      delete html.dataset.intro
+    }, 3800)
+  })()
+</script>
+<div id="opening" role="status" aria-label="Loading NŌRA and Co.">
+  <div class="opening-inner">
+    <svg class="opening-symbol" viewBox="0 0 160 160" aria-hidden="true">
+      <g fill="#fff8e9">
+        <ellipse
+          pathLength="1"
+          cx="80"
+          cy="86"
+          rx="72"
+          ry="51"
+          fill="none"
+          stroke="#fff8e9"
+          stroke-width="2.8"
+        />
+        <path
+          transform="translate(14 7) scale(1.22 1.43)"
+          d="M0 0H28L90 76V18Q90 3 75 3V0H108V3Q94 3 94 18V102H91L17 11V82Q17 97 33 97V100H0V97Q13 97 13 82V12Q9 3 0 3Z"
+        />
+      </g>
+    </svg>
+    <img class="opening-name" src="./nora.svg" width="837" height="128" alt="" />
+    <div class="opening-rule"></div>
+  </div>
+</div>
+
+<div id="site-header">
+  <header class="store-nav">
+    <a href="./shop.html">Shop All</a>
+    <a class="logo" href="./index.html"><img src="./nora.svg" alt="NŌRA &amp; CO." /></a>
+    <a href="./bag.html">Shopping Bag</a>
+  </header>
+</div>

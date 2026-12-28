@@ -1,0 +1,349 @@
+dialog:is(.menu, .search, .bag, .wishlist, .filter) {
+  --gutter: clamp(32px, 5vw, 110px);
+  --mast: clamp(82px, 12dvh, 130px);
+  --rule: #f8f5e938;
+  width: 100%;
+  margin: 0;
+  color: #fbf6e9;
+  background: #09251d;
+  overflow: hidden;
+  animation: none;
+}
+:is(.menu, .search, .bag, .wishlist, .filter) .inside {
+  padding: 0;
+}
+:is(.menu, .search, .bag, .wishlist, .filter) .close {
+  position: absolute;
+  top: calc(var(--mast) / 2 - 22px);
+  right: calc(var(--gutter) - 10px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  background: none;
+  border-radius: 0;
+  height: 44px;
+}
+:is(.menu, .search, .bag, .wishlist, .filter) .close:before {
+  content: 'Close';
+  font-size: 14px;
+}
+.directory {
+  display: grid;
+  grid-template-columns: 45% 1fr;
+  height: 100dvh;
+}
+.directory-art {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: var(--gutter);
+  overflow: hidden;
+  background: #201813;
+}
+.directory-art img,
+.directory-art:after {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: -2;
+  object-position: 53% center;
+}
+.directory-art img[data-photo='beauty'] {
+  object-position: 70% center;
+}
+.directory-art:after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(transparent 53%, #09070499);
+}
+.directory-art a,
+.directory-links a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font: 500 clamp(14px, 1.1vw, 19px) 'DM Sans';
+  min-height: 44px;
+}
+.directory-art a {
+  border-bottom: 1px solid currentColor;
+}
+.directory-art a span {
+  font-size: 21px;
+}
+.directory-art small {
+  line-height: 44px;
+  font: 500 12px/44px 'DM Sans';
+  letter-spacing: 0.15em;
+}
+.directory-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--gutter);
+  scrollbar-width: thin;
+  scrollbar-color: #f8f5e977 transparent;
+}
+.directory-logo {
+  display: flex;
+  align-items: center;
+  min-height: var(--mast);
+  width: fit-content;
+}
+.directory-logo img {
+  width: clamp(170px, 15vw, 290px);
+  height: auto;
+}
+.directory-list {
+  margin-block: auto;
+  padding-block: 18px;
+}
+.directory-list h2 {
+  font: 500 11px/1.2 'DM Sans';
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #dfc69e;
+  margin: 0 0 20px;
+}
+.directory-row {
+  border-top: 1px solid var(--rule);
+}
+.directory-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.directory-heading {
+  display: flex;
+  align-items: center;
+}
+.directory-heading a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2vw, 48px);
+  min-height: clamp(58px, 10dvh, 126px);
+  padding: 7px 0;
+  font: 400 min(5.1vw, 7.3dvh)/1.1 var(--serif);
+  letter-spacing: -0.06em;
+}
+.directory-heading small {
+  font: 500 11px 'DM Sans';
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: #ede6d5ad;
+}
+.directory-heading button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -12px;
+  border-radius: 50%;
+}
+.directory-heading button svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.directory-heading button[aria-expanded='true'] path:last-child {
+  opacity: 0;
+}
+.directory-row[data-active='true'] .directory-heading a span {
+  font-style: italic;
+  translate: 8px 0;
+}
+.directory-row[data-active='true'] .directory-heading small {
+  color: #efcf9b;
+}
+.directory-categories:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  padding: 0 0 12px;
+}
+.directory-categories a {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  min-height: 44px;
+}
+.directory-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: clamp(72px, 11dvh, 125px);
+}
+.directory-links a:hover,
+.directory-categories a:hover,
+:is(.menu, .search, .bag, .wishlist, .filter) .close:hover,
+.directory-heading button:hover {
+  color: #efcf9b;
+}
+.directory :focus-visible,
+:is(.menu, .search, .bag, .wishlist, .filter) .close:focus-visible {
+  outline-color: #efcf9b;
+}
+@media (min-width: 801px) and (min-height: 511px) {
+  .directory-logo {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #09251d;
+    width: 100%;
+  }
+  .directory-main {
+    scroll-padding-top: var(--mast);
+  }
+}
+@media (max-width: 800px) {
+  dialog:is(.menu, .search, .bag, .wishlist, .filter) {
+    --gutter: 5.5vw;
+    --mast: 68px;
+  }
+  .directory {
+    grid-template-columns: 1fr;
+    grid-template-rows: clamp(138px, 27dvh, 285px) 1fr;
+  }
+  .directory-logo {
+    position: absolute;
+    top: 0;
+    left: var(--gutter);
+    z-index: 1;
+  }
+  .directory-logo img {
+    width: min(44vw, 208px);
+  }
+  .directory-art {
+    padding: 0 var(--gutter) 14px;
+  }
+  .directory-art:after {
+    background: linear-gradient(#0b0c08b0, transparent 47%, #0e0807ae);
+  }
+  .directory-art img {
+    object-position: 50% 32%;
+  }
+  .directory-art img[data-photo='leather'],
+  .directory-art img[data-photo='tech'] {
+    object-position: center;
+  }
+  .directory-list {
+    padding: 22px 0 0;
+  }
+  .directory-list h2 {
+    margin-bottom: 14px;
+    font-size: 10px;
+  }
+  .directory-heading a {
+    font-size: clamp(29px, min(10.5vw, 5.8dvh), 62px);
+    min-height: clamp(50px, 8.65dvh, 90px);
+  }
+  .directory-heading button {
+    margin-right: -9px;
+  }
+  .directory-links {
+    min-height: 68px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .directory-links a {
+    font-size: clamp(12px, 3.3vw, 15px);
+  }
+  .directory-art small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 510px) and (min-width: 560px) {
+  :is(.menu, .search, .bag, .wishlist, .filter) .close {
+    background: #09251d;
+  }
+  .directory-main {
+    scroll-padding-top: var(--mast);
+  }
+  .directory-art a {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .directory-art small {
+    display: none;
+  }
+  dialog:is(.menu, .search, .bag, .wishlist, .filter) {
+    --mast: 60px;
+  }
+  .directory {
+    grid-template-columns: 40% 1fr;
+    grid-template-rows: 100%;
+  }
+  .directory-heading a {
+    font-size: 32px;
+  }
+  .directory-logo {
+    position: absolute;
+    left: var(--gutter);
+    top: 0;
+  }
+  .directory-logo img {
+    width: 26vw;
+  }
+  .directory-main {
+    padding-top: 54px;
+  }
+  .directory-links {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog:is(.menu, .search, .bag, .wishlist, .filter)[open] {
+    animation: menu-unfold 0.44s var(--ease) both;
+  }
+  .directory-art img {
+    animation: menu-photo 0.6s var(--ease) both;
+  }
+  .directory-heading span,
+  :is(.menu, .search, .bag, .wishlist, .filter) .close svg,
+  .directory-heading button svg {
+    transition:
+      translate 0.35s var(--ease),
+      rotate 0.35s var(--ease);
+  }
+  .directory-heading button:hover svg {
+    rotate: 90deg;
+  }
+  .directory-heading button[aria-expanded='true'] svg {
+    rotate: 0deg;
+  }
+  :is(.menu, .search, .bag, .wishlist, .filter) .close:hover svg {
+    rotate: 90deg;
+  }
+  .directory-categories:not([hidden]) {
+    animation: menu-links 0.27s var(--ease);
+  }
+  @keyframes menu-unfold {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes menu-photo {
+    from {
+      opacity: 0.5;
+      scale: 1.055;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes menu-links {
+    from {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+}

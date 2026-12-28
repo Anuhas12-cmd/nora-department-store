@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Wishlist | NŌRA &amp; CO.</title>
+    <meta name="description" content="Your saved items." />
+    <meta name="theme-color" content="#051f19" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./touch.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/edition.css" />
+    <link rel="stylesheet" href="./src/phone.css" />
+  </head>
+  <body>
+    <!-- store-opening -->
+    <main class="inner personal">
+      <h1>My <em>wishlist</em> <sup id="item-count"></sup></h1>
+      <section id="saved-products" aria-label="Saved products"></section>
+      <section class="empty" id="empty-wishlist" hidden>
+        <img src="./leather.webp" alt="Sunglasses and a gold cuff" />
+        <div>
+          <h2>Tap the heart on a piece to save it here.</h2>
+          <a class="line" href="./index.html#arrivals">Explore new arrivals ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+    <script type="module" src="./src/pages/wishlist.tsx"></script>
+  </body>
+</html>

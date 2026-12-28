@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Men | NŌRA &amp; CO.</title>
+    <meta name="description" content="Shirts, footwear and classic watches." />
+    <meta name="theme-color" content="#051f19" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./touch.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/edition.css" />
+    <link rel="stylesheet" href="./src/phone.css" />
+    <link rel="preload" as="image" href="./man.webp" />
+  </head>
+  <body>
+    <!-- store-opening -->
+    <main class="inner department">
+      <div id="department-hero" data-section="men"></div>
+      <div id="catalogue">
+        <nav class="category-links" aria-label="Men categories">
+          <a href="./men.html">All Men</a>
+          <a href="./men.html?cat=mens-shirts">Shirts &amp; tailoring</a>
+          <a href="./men.html?cat=mens-shoes">Footwear</a>
+          <a href="./men.html?cat=mens-watches">Watches</a>
+        </nav>
+      </div>
+      <!-- Controls and results for this collection -->
+      <div id="catalogue-status" aria-live="polite"></div>
+      <div class="bar">
+        <button type="button" id="open-filters">Filters +</button>
+        <span id="result-count" aria-live="polite"></span>
+        <select id="sort-products" aria-label="Sort products">
+          <option value="">Sort by</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="title-asc">Title: A to Z</option>
+          <option value="title-desc">Title: Z to A</option>
+        </select>
+      </div>
+
+      <div id="active-filters"></div>
+      <section id="product-list" aria-label="Products"></section>
+      <section class="empty" id="empty-results" hidden>
+        <h2>No matches found</h2>
+        <a href="./shop.html" class="primary">Browse all products ↗</a>
+      </section>
+      <nav id="pagination" aria-label="Product pages"></nav>
+    </main>
+
+    <div id="site-footer"></div>
+    <script type="module" src="./src/pages/men.tsx"></script>
+  </body>
+</html>

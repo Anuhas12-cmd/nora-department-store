@@ -1,0 +1,175 @@
+/* Shared navigation. Reserve space on shopping pages and overlay full-bleed covers. */
+:root {
+  --nav-height: clamp(74px, 6.2vw, 98px);
+}
+#site-header {
+  height: var(--nav-height);
+}
+body:is(.home, :has(#department-hero, .search-mast)) #site-header {
+  height: 0;
+}
+.store-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-height);
+  padding-inline: var(--pad);
+  color: var(--pine);
+  background: var(--paper);
+  font:
+    500 clamp(13px, 1vw, 16px) 'DM Sans',
+    sans-serif;
+  letter-spacing: 0.005em;
+}
+
+.store-nav .logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(180px, 16vw, 300px);
+}
+.store-nav .logo img {
+  height: auto;
+  filter: brightness(0) saturate(100%) invert(12%) sepia(14%) saturate(2086%) hue-rotate(112deg)
+    brightness(92%);
+}
+body:is(.home, :has(#department-hero, .search-mast)) .store-nav {
+  color: #fffbef;
+  background: linear-gradient(180deg, #060605ad, #09080647 70%, transparent) transparent;
+}
+body:is(.home, :has(#department-hero, .search-mast)) .logo img {
+  filter: none;
+}
+body:has(.search-mast) .search-mast {
+  padding-top: calc(var(--nav-height) + 3vw);
+}
+
+.store-nav > div,
+.store-nav :is(button, a) {
+  display: flex;
+  align-items: center;
+}
+.store-nav > div {
+  gap: clamp(18px, 2vw, 40px);
+}
+.store-nav :is(button, a) {
+  position: relative;
+  gap: 9px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.store-nav svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.45;
+}
+.store-nav .navbutton svg {
+  width: 25px;
+  height: 25px;
+}
+.navbag .bag-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  font: 500 12px 'DM Sans';
+  border: 1px solid color-mix(in srgb, currentColor 52%, transparent);
+  border-radius: 20px;
+}
+.store-nav .navbag svg {
+  display: none;
+}
+.store-nav .navwish {
+  padding-inline: 4px;
+}
+.store-nav .shop-link:hover,
+.store-nav .shop-link[aria-current='page'] {
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-nav :is(svg, .bag-count, .logo img) {
+    transition: scale 0.32s var(--ease);
+  }
+  .store-nav button:hover :is(svg, .bag-count) {
+    scale: 1.1;
+  }
+  .store-nav .logo:hover img {
+    scale: 1.025;
+  }
+}
+@media (max-width: 800px) {
+  :root {
+    --nav-height: 66px;
+    --nav-button: min(11.4vw, 44px);
+  }
+  .store-nav {
+    padding-inline: calc(var(--pad) - 9px);
+  }
+  .store-nav .logo {
+    width: min(40vw, 200px);
+  }
+  .store-nav > div {
+    gap: 0;
+  }
+  .store-nav button {
+    width: var(--nav-button);
+    justify-content: center;
+  }
+  .store-nav .shop-link,
+  .store-nav button span,
+  .navbag .bag-count[data-empty='true'] {
+    display: none;
+  }
+  .store-nav .navbag svg {
+    display: block;
+  }
+  .store-nav .navsearch {
+    position: absolute;
+    left: calc(var(--pad) - 9px + var(--nav-button));
+  }
+  .navbag .bag-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: var(--pine);
+    color: var(--paper);
+    border: 0;
+    font-size: 10px;
+    height: 17px;
+    min-width: 17px;
+    padding: 0 3px;
+  }
+  body:is(.home, :has(#department-hero, .search-mast)) .bag-count {
+    background: var(--paper);
+    color: var(--pine);
+  }
+}
+
+/* Keep the filter bar and order summary clear of the returning header. */
+html[data-nav='shown'],
+html[data-nav='hidden']:has(.store-nav :focus-visible) {
+  --nav-offset: var(--nav-height);
+}
+html[data-nav='hidden'] .store-nav:not(:has(:focus-visible)) {
+  transform: translateY(-100%);
+}
+html[data-nav] body:is(.home, :has(#department-hero, .search-mast)) .store-nav {
+  background-color: var(--pine);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-nav {
+    transition:
+      transform 0.34s cubic-bezier(0.22, 0.7, 0.26, 1),
+      background-color 0.28s ease;
+  }
+  .bar,
+  #summary,
+  #product-details .info section,
+  .review {
+    transition: top 0.34s cubic-bezier(0.22, 0.7, 0.26, 1);
+  }
+}

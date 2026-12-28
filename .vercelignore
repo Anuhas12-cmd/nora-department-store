@@ -1,0 +1,10 @@
+.env*
+*.sqlite*
+*.log
+identity/
+dist/
+node_modules/
+tests/
+scripts/
+payhere.env.example
+*.md

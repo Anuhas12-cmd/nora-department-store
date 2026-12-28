@@ -1,0 +1,35 @@
+{
+  "name": "nora-department-store",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "start": "node start.mjs",
+    "build:cdn": "tsc --noEmit -p tsconfig.cdn.json && vite build --mode cdn --configLoader runner",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit:performance": "node scripts/audit.mjs",
+    "test:browser": "node scripts/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource/bodoni-moda": "^6.0.0",
+    "lenis": "1.3.32",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "~5.8.3",
+    "vite": "^6.4.1"
+  }
+}

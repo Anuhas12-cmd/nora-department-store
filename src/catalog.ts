@@ -1,0 +1,87 @@
+export type Product = {
+  id: number
+  title: string
+  category: string
+  description: string
+  rating: number
+  stock: number
+  price: number
+  images: string[]
+  thumbnail: string
+  brand?: string
+}
+export const departments: Record<string, string[]> = {
+  Women: [
+    'womens-dresses',
+    'tops',
+    'womens-bags',
+    'womens-shoes',
+    'womens-jewellery',
+    'womens-watches',
+  ],
+  Men: ['mens-shirts', 'mens-shoes', 'mens-watches'],
+  Beauty: ['fragrances', 'beauty', 'skin-care'],
+  Living: ['furniture', 'home-decoration', 'kitchen-accessories'],
+  Tech: ['laptops', 'smartphones', 'tablets', 'mobile-accessories'],
+  Accessories: ['womens-jewellery', 'sunglasses', 'womens-bags', 'mens-watches', 'womens-watches'],
+}
+export const departmentPhotos: Record<string, string> = {
+  Women: 'woman',
+  Men: 'man',
+  Beauty: 'beauty',
+  Living: 'room',
+  Tech: 'tech',
+  Accessories: 'leather',
+}
+export const localImage = (name: string) => './' + name + '.webp'
+// Curate by DummyJSON IDs only. Missing products drop out of the selection.
+export const arrivals = [174, 94, 47, 7]
+export const featured = [154, 90, 101, 173, 182, 95, 8, 177]
+export const edits: Record<string, number[]> = {
+  signature: [174, 177, 186, 182, 193, 154, 181, 173],
+  everyday: [101, 94, 47, 100, 90, 78, 159, 103],
+  beauty: [7, 8, 10, 6, 4, 1, 2, 120],
+}
+export function selectProducts(products: Product[], ids: number[]) {
+  const byId = new Map(products.map((p) => [p.id, p]))
+  return ids.flatMap((id) => byId.get(id) ?? [])
+}
+export const pretty = (s: string) => s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+export const currency = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+})
+export function browse(items: Product[], params: URLSearchParams) {
+  const read = (k: string) => params.get(k) || ''
+  const categories = Object.hasOwn(departments, read('dept')) ? departments[read('dept')] : null
+  const q = read('q').trim().toLowerCase()
+  const order = read('sort')
+  const result = items.filter(
+    (p) =>
+      (!categories || categories.includes(p.category)) &&
+      (!read('cat') || read('cat') === p.category) &&
+      (!read('stock') || p.stock > 0) &&
+      (!read('max') || p.price <= Number(read('max'))) &&
+      (!read('rating') || p.rating >= 4) &&
+      (p.title + ' ' + pretty(p.category) + ' ' + (p.brand || '')).toLowerCase().includes(q),
+  )
+  if (order)
+    result.sort(
+      (a, b) =>
+        (order.startsWith('price') ? a.price - b.price : a.title.localeCompare(b.title)) *
+        (order.endsWith('desc') ? -1 : 1),
+    )
+  return result
+}
+export async function fetchProducts(signal: AbortSignal): Promise<Product[]> {
+  const res = await fetch('https://dummyjson.com/products?limit=0', { signal })
+  if (!res.ok) throw Error('Catalogue unavailable')
+  const { products } = await res.json()
+  if (!Array.isArray(products) || !products.length) throw Error('Empty catalogue')
+  return products.map((p: Product) => ({
+    ...p,
+    thumbnail: p.images?.[0] || p.thumbnail,
+    images: p.images?.length ? p.images : [p.thumbnail],
+  }))
+}

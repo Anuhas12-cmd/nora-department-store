@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shopping Bag | NŌRA &amp; CO.</title>
+    <meta name="description" content="Review your items and quantities." />
+    <meta name="theme-color" content="#051f19" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./touch.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/edition.css" />
+    <link rel="stylesheet" href="./src/phone.css" />
+  </head>
+  <body>
+    <!-- store-opening -->
+    <main class="inner personal bagpage">
+      <h1>Shopping <em>bag</em> <sup id="item-count"></sup></h1>
+      <div class="bag-layout">
+        <section id="bag-items" aria-label="Items in your bag"></section>
+        <section id="summary" hidden>
+          <small>Bag summary</small>
+          <div class="row">
+            <span>Subtotal</span>
+            <output id="subtotal"></output>
+          </div>
+          <p>Sandbox checkout · No real charges</p>
+          <a class="primary" href="./checkout.html">Checkout ↗</a>
+        </section>
+      </div>
+      <section id="empty-bag" class="empty" hidden>
+        <img src="./hero.webp" alt="Ivory tailoring and a burgundy handbag" />
+        <div>
+          <h2>Your bag is empty.</h2>
+          <a class="line" href="./index.html#arrivals">Explore new arrivals ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+    <script type="module" src="./src/pages/bag.tsx"></script>
+  </body>
+</html>

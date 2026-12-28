@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Signature Edit | NŌRA &amp; CO.</title>
+    <meta
+      name="description"
+      content="Explore fashion, accessories, beauty, living and technology."
+    />
+    <meta name="theme-color" content="#051f19" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./touch.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/edition.css" />
+    <link rel="stylesheet" href="./src/phone.css" />
+    <link rel="preload" as="image" href="./hero.webp" />
+  </head>
+  <body class="home">
+    <!-- store-opening -->
+    <main>
+      <!-- Featured collections -->
+      <div id="campaigns"></div>
+
+      <section id="departments" class="index blockpad" aria-label="Shop by department">
+        <div>
+          <h2>Departments</h2>
+          <div id="department-controls"></div>
+          <a href="./women.html" data-photo="woman"
+            ><img alt="" decoding="async" /><b>01</b>Women<span>→</span></a
+          >
+          <a href="./men.html" data-photo="man"
+            ><img alt="" decoding="async" /><b>02</b>Men<span>→</span></a
+          >
+          <a href="./beauty.html" data-photo="beauty"
+            ><img alt="" decoding="async" /><b>03</b>Beauty<span>→</span></a
+          >
+          <a href="./living.html" data-photo="room"
+            ><img alt="" decoding="async" /><b>04</b>Living<span>→</span></a
+          >
+          <a href="./tech.html" data-photo="tech"
+            ><img alt="" decoding="async" /><b>05</b>Tech<span>→</span></a
+          >
+          <a href="./accessories.html" data-photo="leather"
+            ><img alt="" decoding="async" /><b>06</b>Accessories<span>→</span></a
+          >
+        </div>
+        <div id="department-preview"></div>
+      </section>
+
+      <section class="blockpad" id="arrivals">
+        <div class="row">
+          <h2>New <em>arrivals</em></h2>
+          <a class="line" href="./shop.html">Shop all ↗</a>
+        </div>
+        <div id="new-products"></div>
+      </section>
+
+      <div id="object-study"></div>
+
+      <section class="beauty-story">
+        <img loading="lazy" src="./woman.webp" alt="Portrait with a sculptural gold earring" />
+        <div class="stage campaign">
+          <img loading="lazy" src="./beauty.webp" alt="Fragrance, cuff and leather accessories" />
+          <div>
+            <small>Fragrance</small>
+            <h2>Amber <em>notes</em></h2>
+            <a class="line" href="./shop.html?edit=beauty">Shop the edit ↗</a>
+          </div>
+          <span id="beauty-hotspots"></span>
+        </div>
+      </section>
+
+      <section class="blockpad" id="trending">
+        <div class="row">
+          <h2>Most <em>wanted</em></h2>
+          <div id="trend-controls" class="controls"></div>
+        </div>
+        <div id="trend-products"></div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+    <script type="module" src="./src/pages/index.tsx"></script>
+  </body>
+</html>

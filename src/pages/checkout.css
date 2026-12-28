@@ -1,0 +1,145 @@
+.checkout {
+  padding: clamp(32px, 4vw, 88px) 7vw 8vw;
+}
+.checkout h1 {
+  font-size: clamp(66px, 8vw, 145px);
+  letter-spacing: -0.065em;
+  margin: 2.4vw 0 4vw;
+}
+.checkout h2 {
+  font-size: clamp(30px, 2.7vw, 60px);
+}
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: start;
+  gap: 7vw;
+}
+.delivery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  border: 0;
+  align-items: end;
+}
+.delivery label {
+  font-size: 14px;
+  display: grid;
+  gap: 7px;
+}
+.delivery h2,
+.delivery .wide {
+  grid-column: 1/-1;
+}
+.delivery h2:not(:first-child),
+.method {
+  margin-top: 18px;
+}
+.delivery input {
+  font: 400 16px 'DM Sans';
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 14px 12px;
+  border-radius: 0;
+}
+.delivery input:focus {
+  outline: 1px solid var(--pine);
+  outline-offset: 0;
+}
+.method strong {
+  display: block;
+  font-weight: 550;
+  margin-top: 24px;
+}
+.method p {
+  font-size: 14px;
+  max-width: 58ch;
+}
+.method .primary {
+  width: 100%;
+  margin-top: 10px;
+  font: 500 16px 'DM Sans';
+}
+.method [role='alert'] {
+  color: #881827;
+}
+.preview-result {
+  padding: 15px;
+  background: #e6eddf;
+}
+.review {
+  position: sticky;
+  top: calc(25px + var(--nav-offset, 0px));
+  background: #ebe8df;
+  padding: clamp(22px, 3vw, 56px);
+}
+.review .row {
+  margin-bottom: 22px;
+}
+.review .line {
+  font-size: 14px;
+}
+.review .due {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding-top: 22px;
+  font: 400 clamp(25px, 2.2vw, 47px) var(--serif);
+}
+.order-item {
+  display: grid;
+  grid-template-columns: 22% 1fr auto;
+  gap: 18px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  font-size: 15px;
+}
+.order-item img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.order-item div {
+  overflow-wrap: anywhere;
+}
+.order-item div span {
+  display: block;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.order-item + .row {
+  margin-top: 22px;
+}
+.receipt {
+  max-width: 950px;
+  margin: 60px auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .checkout {
+    padding: 28px 5vw 60px;
+  }
+  .checkout h1 {
+    margin: 24px 0 34px;
+  }
+  .checkout-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .review {
+    position: static;
+    grid-row: 1;
+  }
+  .delivery {
+    gap: 18px 12px;
+  }
+  .order-item {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .review .line {
+    white-space: nowrap;
+  }
+  .delivery label:nth-child(-n + 3) {
+    grid-column: 1/-1;
+  }
+}
