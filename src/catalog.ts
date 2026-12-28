@@ -80,14 +80,17 @@ const endpoint = 'https://dummyjson.com/products'
 export function pageNumber(params: URLSearchParams) {
   return Math.max(1, parseInt(params.get('page') || '1', 10) || 1)
 }
-export function pageUrl(params: URLSearchParams) {
+export function pageUrl(params: URLSearchParams, limit = pageSize) {
   // These filters need cross-category matches or NORA's own ranking.
-  if (['dept', 'edit', 'q', 'stock', 'rating', 'max'].some((key) => params.get(key))) return null
+  if (['dept', 'edit', 'stock', 'rating', 'max'].some((key) => params.get(key))) return null
+  const query = params.get('q')?.trim()
   const category = params.get('cat')
+  if (query && category) return null
   if (category && !/^[a-z0-9-]+$/.test(category)) return null
-  const url = new URL(endpoint + (category ? '/category/' + category : ''))
-  url.searchParams.set('limit', String(pageSize))
-  url.searchParams.set('skip', String((pageNumber(params) - 1) * pageSize))
+  const url = new URL(endpoint + (query ? '/search' : category ? '/category/' + category : ''))
+  if (query) url.searchParams.set('q', query)
+  url.searchParams.set('limit', String(limit))
+  url.searchParams.set('skip', String((pageNumber(params) - 1) * limit))
   const sort = params.get('sort') || ''
   if (/^(price|title)-(asc|desc)$/.test(sort)) {
     const [field, order] = sort.split('-')
@@ -102,6 +105,21 @@ function normalize(p: Product) {
     thumbnail: p.images?.[0] || p.thumbnail,
     images: p.images?.length ? p.images : [p.thumbnail],
   }
+}
+export async function fetchProduct(id: string, signal: AbortSignal): Promise<Product | null> {
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) return null
+  const response = await fetch(endpoint + '/' + id, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw Error('Product unavailable')
+  const product = await response.json()
+  if (
+    product?.id !== Number(id) ||
+    typeof product.title !== 'string' ||
+    typeof product.price !== 'number' ||
+    typeof product.category !== 'string'
+  )
+    throw Error('Invalid product')
+  return normalize(product)
 }
 export async function fetchPage(
   url: string,
@@ -124,12 +142,13 @@ export async function fetchPage(
   if (total && !products.length) throw Error('Incomplete catalogue')
   return { items: products.map(normalize) as Product[], total: total as number }
 }
-export async function fetchProducts(signal: AbortSignal): Promise<Product[]> {
+export async function fetchProducts(signal: AbortSignal, query = ''): Promise<Product[]> {
   const limit = 100
   const batch = (skip: number) =>
     fetchPage(
       endpoint +
-        '?limit=' +
+        (query ? '/search?q=' + encodeURIComponent(query) + '&' : '?') +
+        'limit=' +
         limit +
         '&skip=' +
         skip +
@@ -137,7 +156,7 @@ export async function fetchProducts(signal: AbortSignal): Promise<Product[]> {
       signal,
     )
   const first = await batch(0)
-  if (!first.total) throw Error('Empty catalogue')
+  if (!first.total && !query) throw Error('Empty catalogue')
   const rest = []
   for (let skip = limit; skip < first.total; skip += limit) rest.push(batch(skip))
   return first.items.concat(...(await Promise.all(rest)).map((page) => page.items))

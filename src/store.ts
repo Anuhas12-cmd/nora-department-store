@@ -272,15 +272,23 @@ function useStore(department?: string) {
   const [bag, setBag] = persistent<{ item: Product; qty: number }[]>('nora.bag', [])
   const [draft, edit] = useState(new URLSearchParams())
   const [notice, tell] = useState('')
-  const needsCatalogue =
-    panel === 'search' || !!document.querySelector('#product-list,#product-details,#campaigns')
+  const needsCatalogue = !!document.querySelector('#product-list,#campaigns')
   const home = document.body.classList.contains('home')
   const url = document.querySelector('#product-list') ? pageUrl(params) : null
-  const page = useCatalogue(url)
+  const productKey = document.querySelector('#product-details')
+    ? 'product:' + (params.get('id') ?? '174')
+    : null
+  const page = useCatalogue(productKey ?? url)
+  const term = document.querySelector('#product-list') ? params.get('q')?.trim() : ''
+  const needsMatches = term && (!url || panel === 'filter')
   const full = useCatalogue(
-    (needsCatalogue && !url) || panel === 'filter' || panel === 'search' ? 'all' : null,
+    needsMatches
+      ? 'matches:' + term
+      : (needsCatalogue && !url) || panel === 'filter'
+        ? 'all'
+        : null,
   )
-  const listing = url ? page : full
+  const listing = productKey || url ? page : full
   const { remote: all, state } = listing
   const close = () => open('')
 
@@ -468,14 +476,16 @@ function useStore(department?: string) {
     if (url && !preview) return all
     const key = q.get('edit') || ''
     const ids = Object.hasOwn(edits, key) ? edits[key] : null
-    return browse(ids ? selectProducts(full.remote, ids) : full.remote, q)
+    // DummyJSON also matches text outside the local title and brand fields.
+    const filters = new URLSearchParams(q)
+    if (needsMatches) filters.delete('q')
+    return browse(ids ? selectProducts(full.remote, ids) : full.remote, filters)
   }
   function overlay() {
     if (panel === 'quick' && quick) return info(quick)
     if (panel === 'bag') return h(BagMenu, { bag, count, change })
     if (panel === 'menu') return h(DepartmentMenu, { department })
-    if (panel === 'search')
-      return h(SearchMenu, { products: full.remote, message: statusMessage(full) })
+    if (panel === 'search') return h(SearchMenu, { statusMessage })
     if (panel === 'wishlist') return h(WishlistMenu, { wish, remove: save, add, bag })
     if (full.state !== 'live') return statusMessage(full)
     return h(FilterMenu, {

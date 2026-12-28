@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { fetchPage, fetchProducts, type Product } from './catalog'
+import { fetchPage, fetchProducts, fetchProduct, type Product } from './catalog'
 
 export function useSearchParams(department?: string) {
   const [search, setSearch] = useState(location.search)
@@ -40,7 +40,18 @@ export function useSearchParams(department?: string) {
   return { params, updateListing }
 }
 
-export function useCatalogue(key: string | null) {
+async function loadCatalogue(key: string, signal: AbortSignal) {
+  if (key.startsWith('product:')) {
+    const product = await fetchProduct(key.slice('product:'.length), signal)
+    return { items: product ? [product] : [], total: product ? 1 : 0 }
+  }
+  if (key === 'all' || key.startsWith('matches:')) {
+    const items = await fetchProducts(signal, key === 'all' ? '' : key.slice('matches:'.length))
+    return { items, total: items.length }
+  }
+  return fetchPage(key, signal)
+}
+export function useCatalogue(key: string | null, delay = 0) {
   const [data, setData] = useState<{ key: string; items: Product[]; total: number }>()
   const [state, setStatus] = useState('loading'),
     [attempt, retry] = useState(0)
@@ -61,31 +72,31 @@ export function useCatalogue(key: string | null) {
           return
         }
       } catch {}
-    const request =
-      key === 'all'
-        ? fetchProducts(controller.signal).then((items) => ({ items, total: items.length }))
-        : fetchPage(key, controller.signal)
-    request
-      .then(({ items, total }) => {
-        if (current) {
-          setData({ key, items, total })
-          setStatus('live')
-          if (key === 'all')
-            try {
-              sessionStorage.setItem('nora.live', JSON.stringify({ items, at: Date.now() }))
-            } catch {}
-        }
-      })
-      .catch(() => {
-        if (current) setStatus('offline')
-      })
-      .finally(() => clearTimeout(timeout))
+    const load = () => {
+      loadCatalogue(key, controller.signal)
+        .then(({ items, total }) => {
+          if (current) {
+            setData({ key, items, total })
+            setStatus('live')
+            if (key === 'all')
+              try {
+                sessionStorage.setItem('nora.live', JSON.stringify({ items, at: Date.now() }))
+              } catch {}
+          }
+        })
+        .catch(() => {
+          if (current) setStatus('offline')
+        })
+        .finally(() => clearTimeout(timeout))
+    }
+    const timer = setTimeout(load, delay)
     return () => {
       current = false
+      clearTimeout(timer)
       clearTimeout(timeout)
       controller.abort()
     }
-  }, [attempt, key])
+  }, [attempt, key, delay])
 
   return {
     remote: data?.key === key ? data.items : [],
