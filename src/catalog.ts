@@ -74,14 +74,71 @@ export function browse(items: Product[], params: URLSearchParams) {
     )
   return result
 }
-export async function fetchProducts(signal: AbortSignal): Promise<Product[]> {
-  const res = await fetch('https://dummyjson.com/products?limit=0', { signal })
-  if (!res.ok) throw Error('Catalogue unavailable')
-  const { products } = await res.json()
-  if (!Array.isArray(products) || !products.length) throw Error('Empty catalogue')
-  return products.map((p: Product) => ({
+
+export const pageSize = 12
+const endpoint = 'https://dummyjson.com/products'
+export function pageNumber(params: URLSearchParams) {
+  return Math.max(1, parseInt(params.get('page') || '1', 10) || 1)
+}
+export function pageUrl(params: URLSearchParams) {
+  // These filters need cross-category matches or NORA's own ranking.
+  if (['dept', 'edit', 'q', 'stock', 'rating', 'max'].some((key) => params.get(key))) return null
+  const category = params.get('cat')
+  if (category && !/^[a-z0-9-]+$/.test(category)) return null
+  const url = new URL(endpoint + (category ? '/category/' + category : ''))
+  url.searchParams.set('limit', String(pageSize))
+  url.searchParams.set('skip', String((pageNumber(params) - 1) * pageSize))
+  const sort = params.get('sort') || ''
+  if (/^(price|title)-(asc|desc)$/.test(sort)) {
+    const [field, order] = sort.split('-')
+    url.searchParams.set('sortBy', field)
+    url.searchParams.set('order', order)
+  }
+  return url.href
+}
+function normalize(p: Product) {
+  return {
     ...p,
     thumbnail: p.images?.[0] || p.thumbnail,
     images: p.images?.length ? p.images : [p.thumbnail],
-  }))
+  }
+}
+export async function fetchPage(
+  url: string,
+  signal: AbortSignal,
+): Promise<{ items: Product[]; total: number }> {
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw Error('Catalogue unavailable')
+  const { products, total } = await res.json()
+  if (!Array.isArray(products) || !Number.isSafeInteger(total) || total < 0)
+    throw Error('Invalid catalogue')
+  const request = new URL(url)
+  const skip = Number(request.searchParams.get('skip'))
+  if (total && skip >= total) {
+    const limit = Number(request.searchParams.get('limit'))
+    if (limit > 0) {
+      request.searchParams.set('skip', String(Math.floor((total - 1) / limit) * limit))
+      return fetchPage(request.href, signal)
+    }
+  }
+  if (total && !products.length) throw Error('Incomplete catalogue')
+  return { items: products.map(normalize) as Product[], total: total as number }
+}
+export async function fetchProducts(signal: AbortSignal): Promise<Product[]> {
+  const limit = 100
+  const batch = (skip: number) =>
+    fetchPage(
+      endpoint +
+        '?limit=' +
+        limit +
+        '&skip=' +
+        skip +
+        '&select=id,title,category,description,rating,stock,price,images,thumbnail,brand',
+      signal,
+    )
+  const first = await batch(0)
+  if (!first.total) throw Error('Empty catalogue')
+  const rest = []
+  for (let skip = limit; skip < first.total; skip += limit) rest.push(batch(skip))
+  return first.items.concat(...(await Promise.all(rest)).map((page) => page.items))
 }
