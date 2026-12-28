@@ -1404,8 +1404,7 @@ h2 {
     display: block;
   }
   .beauty-story > img {
-    height: 66vw;
-    object-position: 50% 40%;
+    display: none;
   }
   .beauty-story .campaign {
     height: 74vw;

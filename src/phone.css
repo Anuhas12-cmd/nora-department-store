@@ -351,12 +351,3 @@
     font-size: 14px;
   }
 }
-
-@media (max-width: 800px) {
-  .beauty-story > img {
-    display: none;
-  }
-  .beauty-story {
-    grid-template-columns: 1fr;
-  }
-}

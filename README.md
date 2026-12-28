@@ -2,6 +2,12 @@
 
 [Visit the live storefront](https://nora-department-store.vercel.app/)
 
+## Deployment
+
+Vercel builds the [GitHub repository](https://github.com/Anuhas12-cmd/nora-department-store) on pushes to `main`. The project runs `npm run build` and serves `dist/`. Each page has its own HTML entry, so direct links such as [Shop All](https://nora-department-store.vercel.app/shop.html) work on refresh.
+
+Run `npm test`, `npm run format:check` and `npm run build` before pushing. After deployment, check the storefront and [checkout configuration](https://nora-department-store.vercel.app/api/payhere/config). The public demo should return `{"enabled":false}`.
+
 The Vercel deployment uses order preview only. Its serverless checkout verifies prices and stock against DummyJSON. It does not collect payment or store orders. The PayHere Sandbox setup below applies to the standalone Node server with persistent storage.
 
 ## Project overview
