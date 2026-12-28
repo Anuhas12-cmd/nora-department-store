@@ -2,9 +2,11 @@ import { PMREMGenerator, Scene, WebGLRenderer } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 /** Build a compact reflection map once for each independently mounted scene. */
-export function createStudio(canvas: HTMLCanvasElement | OffscreenCanvas, pixelRatio: number) {
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
-  if (!context) return
+export function createStudio(
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+  pixelRatio: number,
+) {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
   renderer.setPixelRatio(pixelRatio)
   const room = new RoomEnvironment()

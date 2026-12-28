@@ -34,5 +34,15 @@ export default defineConfig(({ mode }) => ({
         ? { lenis: fileURLToPath(new URL('./src/lenis-cdn.ts', import.meta.url)) }
         : {},
   },
-  build: { rollupOptions: { input: readdirSync('.').filter((name) => name.endsWith('.html')) } },
+  build: {
+    rollupOptions: {
+      input: readdirSync('.').filter((name) => name.endsWith('.html')),
+      output: {
+        manualChunks(id) {
+          if (id.endsWith('/three/build/three.core.js')) return 'three-core'
+          if (id.endsWith('/three/build/three.module.js')) return 'three-renderer'
+        },
+      },
+    },
+  },
 }))
