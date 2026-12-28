@@ -48,6 +48,12 @@ try {
     await p.locator('.navsearch').click()
     const query = p.locator('dialog.search input')
     assert(await query.evaluate((el) => document.activeElement === el))
+    const suggestions = p.waitForResponse(
+      (r) => r.url().includes('/products/search?q=phone&limit=6') && r.ok(),
+    )
+    await query.fill('phone')
+    await suggestions
+    await p.locator('dialog .suggest').first().waitFor()
     await query.fill('zzzzmissing')
     await p.getByText('No matches. Try another keyword.').waitFor()
     await query.fill('')
@@ -126,6 +132,22 @@ try {
       await p.waitForURL('**/men.html*#catalogue')
       await p.waitForSelector('#product-list .card')
       assert.equal(await p.evaluate(() => window.sawIntro), false)
+      const search = p.waitForResponse(
+        (r) => r.url().includes('/products/search?q=phone&limit=12') && r.ok(),
+      )
+      await visit('search.html?q=phone')
+      const { products, total } = await (await search).json()
+      assert.equal(await p.locator('#result-count').innerText(), total + ' products')
+      const target = 'https://dummyjson.com/products/' + products[0].id
+      await p.route(target, (route) => route.abort(), { times: 1 })
+      await p.locator('#product-list .card a').first().click()
+      const detail = p.waitForResponse((r) => r.url() === target && r.ok())
+      await p.getByText('Retry', { exact: true }).click()
+      const item = await (await detail).json()
+      await p.waitForSelector('.info h1')
+      assert.equal(await p.locator('.info h1').textContent(), item.title)
+      await p.waitForSelector('#recommendations .card')
+      assert.equal(await p.locator('#recommendations a[href$="id=' + item.id + '"]').count(), 0)
       await visit('search.html?q=zzzzmissing')
       await p.waitForSelector('#empty-results:not([hidden])')
       await p.locator('#query').fill('')
